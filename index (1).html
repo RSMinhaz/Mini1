@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RS TRUST INCOME — Telegram Mini App</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+        /* Animated White Moving Border Line on Buttons & Cards */
+        .moving-white {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .moving-white::before {
+            content: '';
+            position: absolute;
+            inset: -1.5px;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.95) 28%, rgba(251,191,36,0.95) 50%, rgba(255,255,255,0.95) 72%, rgba(255,255,255,0.08) 100%);
+            background-size: 300% 100%;
+            animation: whiteBorderMove 2.8s linear infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .moving-white::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%; width: 55%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.28), transparent);
+            transform: skewX(-22deg);
+            animation: shimmerSweep 3.5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes whiteBorderMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+        @keyframes shimmerSweep {
+            0% { left: -120%; }
+            45%, 100% { left: 160%; }
+        }
+
+        /* Neon Rotating Cyber Border Box */
+        .neon-box {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            padding: 3px;
+            background: #1c1c1c;
+        }
+        .neon-box::before, .neon-box::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 120%; height: 120%;
+            background: linear-gradient(0deg, transparent, #45f3ff, #ff007f, #f59e0b);
+            transform-origin: bottom right;
+            animation: neonRotate 6s linear infinite;
+        }
+        .neon-box::after { animation-delay: -3s; }
+        @keyframes neonRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .neon-inner {
+            position: relative;
+            z-index: 2;
+            border-radius: 14px;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Vivid premium splash screen */
+        #loadingScreen {
+            isolation: isolate;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 18% 22%, rgba(14, 165, 233, .22), transparent 34%),
+                radial-gradient(ellipse at 82% 28%, rgba(236, 72, 153, .24), transparent 36%),
+                radial-gradient(ellipse at 50% 82%, rgba(245, 158, 11, .22), transparent 42%),
+                linear-gradient(145deg, #070b1b 0%, #15102e 48%, #071a2a 100%);
+        }
+        #loadingScreen::before, #loadingScreen::after {
+            content: '';
+            position: absolute;
+            width: 270px;
+            height: 270px;
+            border-radius: 50%;
+            filter: blur(55px);
+            opacity: .42;
+            z-index: -1;
+            animation: splashGlow 5s ease-in-out infinite alternate;
+        }
+        #loadingScreen::before { background: #ec4899; top: 8%; left: -120px; }
+        #loadingScreen::after { background: #06b6d4; bottom: 4%; right: -125px; animation-delay: -2.5s; }
+        @keyframes splashGlow {
+            from { transform: translate3d(0, 0, 0) scale(.82); opacity: .28; }
+            to { transform: translate3d(28px, -18px, 0) scale(1.12); opacity: .55; }
+        }
+        .splash-content { position: relative; z-index: 1; }
+        .splash-ring {
+            filter: drop-shadow(0 0 18px rgba(69, 243, 255, .42)) drop-shadow(0 0 30px rgba(255, 0, 127, .25));
+        }
+        .splash-ring {
+            position: relative;
+            width: 104px;
+            height: 104px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            padding: 3.5px;
+            background: conic-gradient(from 0deg, #45f3ff, #ff007f, #fbbf24, #45f3ff);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spinSlow 1.8s linear infinite;
+        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+        /* Marquee Notice */
+        .marquee-wrap { overflow: hidden; white-space: nowrap; }
+        .marquee-text { display: inline-block; padding-left: 100%; animation: marquee 15s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-amber-50/60 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
+
+<!-- =========================================================
+     1. ENHANCED PREMIUM LOADING SPLASH SCREEN
+     ========================================================= -->
+<div id="loadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
+    <div class="splash-content flex flex-col items-center">
+    <div class="splash-ring mb-5 shadow-2xl shadow-amber-500/20">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-pink-600 flex items-center justify-center">
+            <i class="fa-solid fa-crown text-white text-3xl drop-shadow"></i>
+        </div>
+    </div>
+    <h1 id="loadTitle" class="text-2xl font-extrabold tracking-widest bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 bg-clip-text text-transparent">RS TRUST INCOME</h1>
+    <p id="loadStatus" class="text-xs text-cyan-300/90 mt-2 font-medium tracking-wide">Verifying Telegram Session...</p>
+    <div class="w-60 h-2 bg-slate-800/90 rounded-full overflow-hidden mt-5 border border-white/10">
+        <div id="loadProgressBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-amber-400 to-pink-500 transition-all duration-150"></div>
+    </div>
+    <span id="loadPercent" class="text-[11px] font-mono text-slate-300 mt-2">0%</span>
+    </div>
+</div>
+
+<!-- =========================================================
+     2. REAL MULTIPLE CHANNEL FORCE JOIN MODAL
+     ========================================================= -->
+<div id="forceJoinScreen" class="fixed inset-0 z-[90] bg-slate-950/95 backdrop-blur-md hidden flex-col items-center justify-center p-5">
+    <div class="neon-box w-full max-w-sm">
+        <div class="neon-inner bg-[#0f1629] p-5 text-center flex flex-col items-center gap-3 max-h-[85vh] overflow-y-auto no-scrollbar">
+            <div class="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 text-2xl shrink-0">
+                <i class="fa-brands fa-telegram"></i>
+            </div>
+            <h2 class="text-base font-extrabold text-white" data-i18n="joinTitle">Join Official Channels</h2>
+            <p class="text-[11px] text-slate-300 leading-relaxed" data-i18n="joinDesc">You must join all required Telegram channels before accessing the Mini App.</p>
+
+            <!-- Dynamic Channels List -->
+            <div id="fjChannelsList" class="w-full space-y-2 my-1"></div>
+
+            <div id="fjErrorBox" class="hidden w-full text-[11px] text-left bg-red-500/15 border border-red-500/40 text-red-300 p-2.5 rounded-xl leading-relaxed"></div>
+
+            <button id="fjVerifyBtn" onclick="verifyAllChannels()" class="moving-white w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shrink-0">
+                <i class="fa-solid fa-circle-check"></i> <span data-i18n="btnVerify">Verify Joined</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     3. MAIN APP SHELL (MOBILE-FIRST MAX-W-MD)
+     ========================================================= -->
+<div class="w-full max-w-md min-h-screen flex flex-col bg-amber-50/40 dark:bg-[#0b1120] relative shadow-2xl border-x border-amber-200/40 dark:border-slate-800/70">
+
+    <!-- STICKY HEADER -->
+    <header class="sticky top-0 z-40 px-4 py-3 bg-white/90 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-amber-200/60 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <h1 id="hdrBotName" class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-amber-600 to-orange-500 dark:from-amber-300 dark:to-orange-400 bg-clip-text text-transparent truncate">RS TRUST INCOME</h1>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="hdrBotUser">@RS_TRUST_INCOME_1_bot</span>
+            </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleLang()" class="moving-white px-2.5 py-1.5 rounded-lg bg-amber-100 dark:bg-slate-800 text-amber-800 dark:text-amber-300 text-[11px] font-bold flex items-center gap-1">
+                <i class="fa-solid fa-language"></i> <span id="langBadge">BN</span>
+            </button>
+            <button onclick="toggleTheme()" class="moving-white w-8 h-8 rounded-lg bg-amber-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 flex items-center justify-center text-xs">
+                <i id="themeIcon" class="fa-solid fa-sun"></i>
+            </button>
+            <!-- STRICTLY HIDDEN ADMIN BUTTON: ONLY SHOWN TO OWNER_ID -->
+            <button id="adminToggleBtn" style="display:none;" onclick="toggleAdminMode()" class="moving-white px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-600 to-purple-600 text-white text-[11px] font-bold items-center gap-1 shadow-md shadow-pink-500/30">
+                <i class="fa-solid fa-shield-halved"></i> <span id="adminToggleText" data-i18n="admin">Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- GLOBAL NOTICE BANNER -->
+    <div id="noticeBanner" class="hidden px-3 py-1.5 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-pink-500/20 border-b border-amber-400/30 flex items-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-200">
+        <i class="fa-solid fa-bullhorn text-amber-500 shrink-0"></i>
+        <div class="marquee-wrap flex-1"><span id="noticeText" class="marquee-text"></span></div>
+    </div>
+
+    <!-- BANNED OVERLAY -->
+    <div id="bannedOverlay" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center text-3xl"><i class="fa-solid fa-ban"></i></div>
+        <h2 class="text-lg font-bold text-red-500" data-i18n="bannedTitle">Account Suspended</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="bannedDesc">Your Telegram ID has been banned by the administrator.</p>
+    </div>
+
+    <!-- =====================================================
+         USER PANEL
+         ===================================================== -->
+    <main id="userPanel" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-3 space-y-4">
+
+        <!-- TAB: HOME -->
+        <section id="tab-home" class="space-y-4">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900/90 p-3 rounded-2xl border border-amber-200/60 dark:border-slate-800 shadow-sm moving-white">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="homeAvatar" src="https://placehold.co/80x80/f59e0b/ffffff?text=RS" onerror="this.src='https://placehold.co/80x80/f59e0b/ffffff?text=RS'" class="w-11 h-11 rounded-xl object-cover border-2 border-amber-400" alt="Avatar">
+                    <div class="min-w-0">
+                        <h2 id="homeName" class="text-sm font-bold truncate">Loading...</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">ID: <span id="homeId">---</span></p>
+                    </div>
+                </div>
+                <span id="activationBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">ACTIVE</span>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 p-4 text-white shadow-lg shadow-amber-500/20 moving-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full font-bold">Trusted Platform</span>
+                        <h2 id="bannerBotTitle" class="text-xl font-extrabold mt-1.5 drop-shadow">RS TRUST INCOME</h2>
+                        <p class="text-xs text-amber-50 mt-0.5" data-i18n="bannerSub">Watch ads, complete tasks & earn USDT daily</p>
+                    </div>
+                    <div class="text-5xl opacity-90">🥭</div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-5 text-white shadow-xl shadow-amber-500/25 moving-white">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-amber-100 text-center" data-i18n="currentBalance">CURRENT BALANCE</p>
+                <div class="text-3xl font-extrabold text-center mt-1 tracking-tight">USDT <span id="homeBalance">0.00</span></div>
+                <div class="flex justify-center mt-2">
+                    <span class="text-[11px] font-semibold bg-white/20 backdrop-blur px-3 py-1 rounded-full">+<span id="homeToday">0.00</span> <span data-i18n="today">Today</span> 🥭</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button onclick="switchUserTab('wallet')" class="moving-white py-2.5 rounded-xl bg-white/25 hover:bg-white/30 backdrop-blur font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-wallet"></i> <span data-i18n="withdraw">Withdraw</span>
+                    </button>
+                    <button onclick="openSupport()" class="moving-white py-2.5 rounded-xl bg-white/25 hover:bg-white/30 backdrop-blur font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-headset"></i> <span data-i18n="support">Support</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="moving-white bg-white dark:bg-slate-900 rounded-2xl p-4 text-center border border-amber-200/60 dark:border-slate-800 shadow-sm">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center mb-2"><i class="fa-solid fa-users"></i></div>
+                    <div id="homeRefs" class="text-xl font-extrabold">0</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="referrals">Referrals</div>
+                </div>
+                <div class="moving-white bg-white dark:bg-slate-900 rounded-2xl p-4 text-center border border-amber-200/60 dark:border-slate-800 shadow-sm">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-500 flex items-center justify-center mb-2"><i class="fa-solid fa-coins"></i></div>
+                    <div id="homeTotalEarned" class="text-xl font-extrabold">0.00</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="totalEarned">Total Earned</div>
+                </div>
+            </div>
+
+            <div class="moving-white bg-white dark:bg-slate-900 rounded-2xl p-4 border border-amber-200/60 dark:border-slate-800 shadow-sm text-center space-y-3">
+                <div class="text-4xl">🥭</div>
+                <div>
+                    <h3 class="text-base font-extrabold" data-i18n="referFriend">Refer a Friend</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><span data-i18n="getInvite">Get</span> (<span class="text-emerald-500 font-bold">+<span id="refRewardLabel">0.00</span> USDT</span>) <span data-i18n="forInvite">for every invite!</span></p>
+                </div>
+                <div class="flex items-center gap-2 bg-amber-50 dark:bg-slate-800 p-2 rounded-xl border border-amber-200/60 dark:border-slate-700">
+                    <input id="refLinkInput" type="text" readonly class="bg-transparent text-xs flex-1 outline-none font-mono truncate px-1" value="">
+                    <button onclick="copyTextById('refLinkInput')" class="moving-white px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <button onclick="copyTextById('refLinkInput')" class="moving-white w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-amber-500/25">
+                    🥭 <span data-i18n="inviteNow">INVITE NOW</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB: TASKS / WATCH & EARN -->
+        <section id="tab-tasks" class="hidden space-y-4">
+            <div class="moving-white bg-gradient-to-br from-amber-100/80 to-orange-100/80 dark:from-slate-900 dark:to-slate-800/90 rounded-2xl p-4 border border-amber-300/70 dark:border-amber-500/30 shadow-md space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-extrabold text-amber-700 dark:text-amber-400">Watch & Earn 🥭</h3>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400" data-i18n="watchSub">Watch ads and earn real cash</p>
+                    </div>
+                    <button onclick="watchAdReward()" class="moving-white w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-lg shadow-lg">
+                        <i class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                </div>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">+<span id="adRewardVal">0.50</span> USDT</div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400" data-i18n="perView">Per View</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400" data-i18n="dailyLimit">Daily Limit</div>
+                        <div class="text-sm font-extrabold"><span id="adsWatchedCount">0</span>/<span id="adsMaxCount">15</span></div>
+                    </div>
+                </div>
+                <button onclick="watchAdReward()" class="moving-white w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm shadow-lg">
+                    📺 <span data-i18n="watchAgain">Watch Ad & Earn</span>
+                </button>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-extrabold mb-2.5 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-500 flex items-center justify-center text-xs"><i class="fa-solid fa-list-check"></i></span>
+                    <span data-i18n="dailyTasks">Daily Tasks</span>
+                </h3>
+                <div id="dailyTasksList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- TAB: TOP LEADERS -->
+        <section id="tab-leaders" class="hidden space-y-4">
+            <div class="text-center pt-1">
+                <h2 class="text-lg font-extrabold">Top Leaders 🏆</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="leadersSub">Ranked by real referrals & activity</p>
+            </div>
+            <div id="leadersPodium" class="flex items-end justify-center gap-3 pt-4 pb-2"></div>
+            <div id="leadersList" class="bg-white dark:bg-slate-900 rounded-2xl border border-amber-200/60 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden"></div>
+        </section>
+
+        <!-- TAB: WALLET (WITHDRAW & DEPOSIT) -->
+        <section id="tab-wallet" class="hidden space-y-4">
+            <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-amber-200/60 dark:border-slate-800">
+                <button id="wTabWithdraw" onclick="switchWalletMode('withdraw')" class="moving-white py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white" data-i18n="withdraw">Withdraw</button>
+                <button id="wTabDeposit" onclick="switchWalletMode('deposit')" class="moving-white py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="deposit">Deposit</button>
+            </div>
+
+            <div>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2" data-i18n="selectMethod">Select Payment Method</p>
+                <div id="walletMethodsGrid" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Withdraw Form -->
+            <div id="withdrawFormBox" class="moving-white bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200/60 dark:border-slate-800 space-y-3">
+                <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-300">
+                    Min Withdraw: <b id="wdMinLabel">0</b> USDT | Balance: <b id="wdBalLabel">0.00</b> USDT
+                </div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="accountNumber">Account Number / Address</label>
+                    <input id="wdAccount" type="text" placeholder="Enter number or wallet address" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="amount">Amount (USDT)</label>
+                    <input id="wdAmount" type="number" step="0.01" oninput="updateLiveRates()" placeholder="Enter amount" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-amber-500">
+                </div>
+                <!-- Live BDT/USDT Auto-Calculation Box (Withdraw) -->
+                <div id="wdCalcBox" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-600 dark:text-emerald-400 font-bold text-center"></div>
+                <button onclick="submitWithdraw()" class="moving-white w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-sm shadow-lg">
+                    <span data-i18n="confirmWithdraw">CONFIRM WITHDRAW</span> 🥭
+                </button>
+            </div>
+
+            <!-- Deposit Form -->
+            <div id="depositFormBox" class="hidden moving-white bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200/60 dark:border-slate-800 space-y-3">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] text-slate-400 uppercase" data-i18n="sendMoneyTo">Send to this Address / Number</div>
+                        <div id="depTargetAddress" class="text-xs font-mono font-bold text-amber-500 truncate">Not Set</div>
+                    </div>
+                    <button onclick="copyTextValue(document.getElementById('depTargetAddress').innerText)" class="moving-white px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Min Deposit: <b id="depMinLabel" class="text-amber-500">0</b> USDT</div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="amount">Amount (USDT)</label>
+                    <input id="depAmount" type="number" step="0.01" oninput="updateLiveRates()" placeholder="Enter deposit amount" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-amber-500">
+                </div>
+                <!-- Live BDT/USDT Auto-Calculation Box (Deposit) -->
+                <div id="depCalcBox" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-600 dark:text-amber-400 font-bold text-center"></div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="trxId">Transaction ID / Sender Number</label>
+                    <input id="depTrx" type="text" placeholder="Enter TrxID / Hash" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-amber-500">
+                </div>
+                <button onclick="submitDeposit()" class="moving-white w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-sm shadow-lg">
+                    <span data-i18n="confirmDeposit">SUBMIT DEPOSIT</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB: PROFILE (WITH HISTORY SUB-VIEW) -->
+        <section id="tab-profile" class="hidden space-y-4 pt-1">
+            <!-- Main Profile Card -->
+            <div id="profileMainView" class="neon-box">
+                <div class="neon-inner bg-[#1c1c1c] p-5 flex flex-col items-center text-white">
+                    <h2 class="text-sm font-bold tracking-[0.2em] uppercase text-cyan-400 mb-4 drop-shadow-[0_0_8px_#45f3ff]">User Profile</h2>
+                    <img id="profPhoto" src="https://placehold.co/100x100/ff007f/ffffff?text=USER" onerror="this.src='https://placehold.co/100x100/ff007f/ffffff?text=USER'" class="w-20 h-20 rounded-full border-2 border-pink-500 object-cover shadow-[0_0_18px_#ff007f] mb-4" alt="Profile">
+
+                    <div class="w-full space-y-2.5 bg-white/5 p-2.5 rounded-xl border border-white/10 mb-3">
+                        <div onclick="copyTextValue(document.getElementById('profName').innerText)" class="moving-white flex items-center gap-3 bg-black/40 p-2.5 rounded-lg border-l-2 border-cyan-400 cursor-pointer">
+                            <i class="fa-regular fa-user text-cyan-400 w-5 text-center"></i>
+                            <div class="min-w-0">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-wider">Name</div>
+                                <div id="profName" class="text-sm font-mono font-bold truncate">Loading...</div>
+                            </div>
+                        </div>
+                        <div onclick="copyTextValue(document.getElementById('profUsername').innerText)" class="moving-white flex items-center gap-3 bg-black/40 p-2.5 rounded-lg border-l-2 border-pink-500 cursor-pointer">
+                            <i class="fa-solid fa-at text-pink-500 w-5 text-center"></i>
+                            <div class="min-w-0">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-wider">Username</div>
+                                <div id="profUsername" class="text-sm font-mono font-bold truncate">Loading...</div>
+                            </div>
+                        </div>
+                        <div onclick="copyTextValue(document.getElementById('profId').innerText)" class="moving-white flex items-center gap-3 bg-black/40 p-2.5 rounded-lg border-l-2 border-amber-400 cursor-pointer">
+                            <i class="fa-regular fa-id-badge text-amber-400 w-5 text-center"></i>
+                            <div class="min-w-0">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-wider">User ID</div>
+                                <div id="profId" class="text-sm font-mono font-bold truncate">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Button -->
+                    <button onclick="openProfileHistory()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold flex items-center justify-center gap-2 mb-3">
+                        <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="history">History</span>
+                    </button>
+
+                    <!-- Account Activation Box -->
+                    <div class="w-full p-3 rounded-xl bg-slate-900 border border-amber-500/40 flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <div class="text-[10px] text-slate-400 uppercase">Account Status</div>
+                            <div id="profActStatus" class="text-xs font-bold text-amber-400">Active</div>
+                        </div>
+                        <button id="profActBtn" onclick="activateMyAccount()" class="moving-white px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold">
+                            Activate
+                        </button>
+                    </div>
+
+                    <!-- Support Card (Admin Configurable) -->
+                    <a id="profSupportLink" href="https://t.me/LeomnzJ" target="_blank" class="moving-white w-full p-3 rounded-xl bg-gradient-to-r from-cyan-500/10 to-pink-500/10 border border-white/15 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-brands fa-telegram text-2xl text-white drop-shadow-[0_0_6px_#45f3ff]"></i>
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase" data-i18n="support">Support</div>
+                                <div id="profSupportName" class="text-xs font-bold text-white">@LeomnzJ</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-pink-500 text-white text-[10px] font-bold uppercase">Contact</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dedicated History Sub-View -->
+            <div id="profileHistoryView" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <button onclick="closeProfileHistory()" class="moving-white px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back">Back</span>
+                    </button>
+                    <h3 class="text-sm font-extrabold" data-i18n="history">History</h3>
+                    <div class="w-12"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <button onclick="switchHistoryTab('earn')" data-htab="earn" class="htab-btn py-2 rounded-xl text-[11px] font-bold bg-amber-500 text-white">Earn</button>
+                    <button onclick="switchHistoryTab('withdraw')" data-htab="withdraw" class="htab-btn py-2 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-300">Withdraw</button>
+                    <button onclick="switchHistoryTab('deposit')" data-htab="deposit" class="htab-btn py-2 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-300">Deposit</button>
+                </div>
+                <div id="profileHistoryList" class="space-y-2"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================
+         A-TO-Z ADMIN PANEL (STRICT OWNER_ID ONLY)
+         ===================================================== -->
+    <main id="adminPanel" style="display:none;" class="flex-1 overflow-y-auto no-scrollbar pb-8 px-4 pt-3 space-y-4">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="switchAdminTab('a-general')" data-atab="a-general" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-gradient-to-r from-pink-600 to-purple-600 text-white">General</button>
+            <button onclick="switchAdminTab('a-ads')" data-atab="a-ads" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Ads SDK</button>
+            <button onclick="switchAdminTab('a-channels')" data-atab="a-channels" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Channels</button>
+            <button onclick="switchAdminTab('a-tasks')" data-atab="a-tasks" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Tasks</button>
+            <button onclick="switchAdminTab('a-comm')" data-atab="a-comm" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Rewards</button>
+            <button onclick="switchAdminTab('a-methods')" data-atab="a-methods" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Methods</button>
+            <button onclick="switchAdminTab('a-withdraws')" data-atab="a-withdraws" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Withdraws</button>
+            <button onclick="switchAdminTab('a-deposits')" data-atab="a-deposits" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Deposits</button>
+            <button onclick="switchAdminTab('a-users')" data-atab="a-users" class="atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800">Users</button>
+        </div>
+
+        <!-- ADMIN: GENERAL -->
+        <section id="a-general" class="a-sec space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="text-xs font-extrabold text-pink-500 uppercase tracking-wider"><i class="fa-solid fa-robot mr-1"></i> Bot Identity & Support</h3>
+                <div><label class="text-[10px] text-slate-400">Bot Name</label><input id="admBotName" type="text" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Bot Username</label><input id="admBotUser" type="text" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Support ID (e.g. @LeomnzJ)</label><input id="admSupportId" type="text" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Real Bot Token (Required for real Channel Verify)</label><input id="admBotToken" type="password" placeholder="123456:ABC..." class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Global Notice Banner</label><input id="admNotice" type="text" placeholder="Leave empty to hide" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Optional Cloud Database URL</label><input id="admDbUrl" type="url" placeholder="https://your-project.firebaseio.com/data.json" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="saveAdminGeneral()" class="moving-white py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 text-white text-xs font-bold">Save All</button>
+                    <button onclick="syncCloudDB()" class="moving-white py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Sync DB</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN: ADS SDK -->
+        <section id="a-ads" class="a-sec hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-rectangle-ad mr-1"></i> Real Ads SDK Settings</h3>
+                <div><label class="text-[10px] text-slate-400">Ad Zone ID (Default: 11708853)</label><input id="admAdZone" type="text" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div><label class="text-[10px] text-slate-400">Ad Script URL (Default: //libtl.com/sdk.js)</label><input id="admAdUrl" type="text" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-[10px] text-slate-400">Reward per Ad (USDT)</label><input id="admAdReward" type="number" step="0.01" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                    <div><label class="text-[10px] text-slate-400">Daily Ad Limit</label><input id="admAdLimit" type="number" step="1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                </div>
+                <button onclick="saveAdminAds()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold">Save & Reload Ads SDK</button>
+            </div>
+        </section>
+
+        <!-- ADMIN: MULTIPLE FORCE JOIN CHANNELS -->
+        <section id="a-channels" class="a-sec hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider"><i class="fa-brands fa-telegram mr-1"></i> Force Join Channels</h3>
+                    <button onclick="addChannelInputRow()" class="moving-white px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-bold">+ Add More</button>
+                </div>
+                <p class="text-[10px] text-slate-400">Enter Channel Link, @username, or ID (-100...). Leave empty to disable force join.</p>
+                <div id="adminChannelsRows" class="space-y-2"></div>
+                <button onclick="saveAdminChannels()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold">Save Channels</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-bell mr-1"></i> Deposit & Withdrawal Notifications</h3>
+                <p class="text-[10px] text-slate-400">Send a Telegram message when a request is submitted. Use a public @username or channel ID (for private channels, use the numeric -100... ID). The bot must be able to post in the channel.</p>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 space-y-2">
+                    <label class="flex items-center justify-between text-xs font-semibold">Withdrawal notifications <input id="admWithdrawNotifyOn" type="checkbox" class="w-4 h-4 accent-emerald-500"></label>
+                    <input id="admWithdrawNotifyChat" type="text" placeholder="Withdrawal channel @username or -100... ID" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 space-y-2">
+                    <label class="flex items-center justify-between text-xs font-semibold">Deposit notifications <input id="admDepositNotifyOn" type="checkbox" class="w-4 h-4 accent-emerald-500"></label>
+                    <input id="admDepositNotifyChat" type="text" placeholder="Deposit channel @username or -100... ID" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                </div>
+                <button onclick="saveAdminChannels()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold">Save Channel & Notification Settings</button>
+            </div>
+        </section>
+
+        <!-- ADMIN: DYNAMIC TASK MANAGEMENT -->
+        <section id="a-tasks" class="a-sec hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <h3 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-plus-circle mr-1"></i> Add New Task</h3>
+                <input id="newTaskTitle" type="text" placeholder="Task Title" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <input id="newTaskLink" type="url" placeholder="Task Link (https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="newTaskReward" type="number" step="0.01" placeholder="Reward (USDT)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <input id="newTaskMax" type="number" step="1" placeholder="Max Users" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                </div>
+                <button onclick="addNewTask()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-bold">Add Task</button>
+            </div>
+            <div id="adminTasksList" class="space-y-2"></div>
+        </section>
+
+        <!-- ADMIN: ACTIVATION & REFERRAL REWARDS -->
+        <section id="a-comm" class="a-sec hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Activation & Commission Settings</h3>
+
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+                    <span class="text-xs font-semibold">Account Activation Required</span>
+                    <input id="admActOn" type="checkbox" class="w-4 h-4 accent-amber-500">
+                </div>
+                <div><label class="text-[10px] text-slate-400">Activation Fee (USDT)</label><input id="admActFee" type="number" step="0.1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+
+                <!-- NEW: SELF ACTIVATION BONUS -->
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                    <span class="text-xs font-semibold text-emerald-400">Self Activation Bonus (For User)</span>
+                    <input id="admSelfBonusOn" type="checkbox" class="w-4 h-4 accent-emerald-500">
+                </div>
+                <div><label class="text-[10px] text-slate-400">Self Activation Bonus Amount (USDT)</label><input id="admSelfBonusAmt" type="number" step="0.1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+                    <span class="text-xs font-semibold">Refer Join Commission</span>
+                    <input id="admRefJoinOn" type="checkbox" class="w-4 h-4 accent-amber-500">
+                </div>
+                <div><label class="text-[10px] text-slate-400">Refer Join Amount (USDT)</label><input id="admRefJoinAmt" type="number" step="0.1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+                    <span class="text-xs font-semibold">Referrer Activation Commission</span>
+                    <input id="admActCommOn" type="checkbox" class="w-4 h-4 accent-amber-500">
+                </div>
+                <div><label class="text-[10px] text-slate-400">Referrer Activation Commission (USDT)</label><input id="admActCommAmt" type="number" step="0.1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+                    <span class="text-xs font-semibold">Task Refer Commission (%)</span>
+                    <input id="admTaskCommOn" type="checkbox" class="w-4 h-4 accent-amber-500">
+                </div>
+                <div><label class="text-[10px] text-slate-400">Task Refer Commission %</label><input id="admTaskCommPct" type="number" step="1" class="w-full mt-0.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></div>
+
+                <button onclick="saveAdminCommissions()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold">Save Reward Settings</button>
+            </div>
+        </section>
+
+        <!-- ADMIN: PAYMENT METHODS -->
+        <section id="a-methods" class="a-sec hidden space-y-3">
+            <div id="adminMethodsContainer" class="space-y-3"></div>
+            <button onclick="saveAdminMethods()" class="moving-white w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-bold">Save All Methods</button>
+        </section>
+
+        <!-- ADMIN: SEPARATE WITHDRAW REQUESTS -->
+        <section id="a-withdraws" class="a-sec hidden space-y-3">
+            <h3 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Withdraw Requests</h3>
+            <input id="adminWithdrawSearch" type="search" oninput="renderAdminRequests('withdraw')" placeholder="Search withdrawal request ID, user, address..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none">
+            <div id="adminWithdrawsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ADMIN: SEPARATE DEPOSIT REQUESTS -->
+        <section id="a-deposits" class="a-sec hidden space-y-3">
+            <h3 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">Deposit Requests</h3>
+            <input id="adminDepositSearch" type="search" oninput="renderAdminRequests('deposit')" placeholder="Search deposit request ID, user, transaction..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none">
+            <div id="adminDepositsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ADMIN: USERS MANAGEMENT -->
+        <section id="a-users" class="a-sec hidden space-y-3">
+            <input id="admUserSearch" type="text" oninput="renderAdminUsers()" placeholder="Search User ID or Name..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none">
+            <div id="adminUsersList" class="space-y-2.5"></div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION (USER PANEL) -->
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 px-3 pb-3 pt-1">
+        <div class="bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-lg rounded-2xl border border-amber-200/70 dark:border-slate-800 shadow-2xl px-2 py-2 grid grid-cols-5 gap-1">
+            <button onclick="switchUserTab('home')" data-utab="home" class="utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                <i class="fa-solid fa-house text-sm"></i><span class="text-[9px] font-bold" data-i18n="navHome">Home</span>
+            </button>
+            <button onclick="switchUserTab('tasks')" data-utab="tasks" class="utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-circle-play text-sm"></i><span class="text-[9px] font-bold" data-i18n="navTasks">Tasks</span>
+            </button>
+            <button onclick="switchUserTab('leaders')" data-utab="leaders" class="utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-ranking-star text-sm"></i><span class="text-[9px] font-bold" data-i18n="navLeaders">Leaders</span>
+            </button>
+            <button onclick="switchUserTab('wallet')" data-utab="wallet" class="utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-wallet text-sm"></i><span class="text-[9px] font-bold" data-i18n="navWallet">Wallet</span>
+            </button>
+            <button onclick="switchUserTab('profile')" data-utab="profile" class="utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-user text-sm"></i><span class="text-[9px] font-bold" data-i18n="navProfile">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-full bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap"></div>
+</div>
+
+<script>
+    /* =================================================================
+       OWNER CONFIGURATION — SET YOUR REAL TELEGRAM USER ID HERE
+       Only this exact ID can see or open the Admin Panel.
+       ================================================================= */
+    const OWNER_ID = "8985031263";
+    const STORE_KEY = "rs_trust_income_final_v2";
+
+    const METHOD_META = {
+        bkash:   { name: "bKash",   color: "#e2136e", icon: "fa-solid fa-mobile-screen-button" },
+        nagad:   { name: "Nagad",   color: "#f7941d", icon: "fa-solid fa-paper-plane" },
+        binance: { name: "Binance", color: "#f3ba2f", icon: "fa-solid fa-gem" },
+        bep20:   { name: "BEP20",   color: "#26a17b", icon: "fa-brands fa-ethereum" },
+        trx:     { name: "TRX",     color: "#ef0027", icon: "fa-solid fa-bolt" }
+    };
+
+    const DEFAULT_STATE = {
+        settings: {
+            botName: "RS TRUST INCOME",
+            botUsername: "@RS_TRUST_INCOME_1_bot",
+            botToken: "",
+            supportId: "@LeomnzJ",
+            notice: "",
+            dbUrl: "",
+            // Ads SDK
+            adZoneId: "11708853",
+            adScriptUrl: "//libtl.com/sdk.js",
+            adReward: 0.5,
+            dailyAdLimit: 15,
+            // Force Join Channels (array of strings: @username, link, or -100... id)
+            channels: [],
+            // Optional Telegram request notifications
+            withdrawNotifyOn: false,
+            withdrawNotifyChat: "",
+            depositNotifyOn: false,
+            depositNotifyChat: "",
+            // Activation & Commissions
+            activationOn: false,
+            activationFee: 5.0,
+            selfActBonusOn: false,
+            selfActBonusAmt: 1.0,
+            refJoinOn: true,
+            refJoinAmt: 2.2,
+            actCommOn: true,
+            actCommAmt: 1.5,
+            taskCommOn: true,
+            taskCommPct: 10
+        },
+        methods: {
+            bkash:   { enabled: true, address: "", minDep: 5, minWith: 10, depRate: 120, withRate: 120 },
+            nagad:   { enabled: true, address: "", minDep: 5, minWith: 10, depRate: 120, withRate: 120 },
+            binance: { enabled: true, address: "", minDep: 5, minWith: 10 },
+            bep20:   { enabled: true, address: "", minDep: 5, minWith: 10 },
+            trx:     { enabled: true, address: "", minDep: 5, minWith: 10 }
+        },
+        tasks: [], // Zero pre-filled tasks — Admin adds them
+        users: {},
+        requests: []
+    };
+
+    const I18N = {
+        en: {
+            admin: "Admin", back: "Back", support: "Support", history: "History",
+            bannerSub: "Watch ads, complete tasks & earn USDT daily",
+            currentBalance: "CURRENT BALANCE", today: "Today", withdraw: "Withdraw", deposit: "Deposit",
+            referrals: "Referrals", totalEarned: "Total Earned", referFriend: "Refer a Friend",
+            getInvite: "Get", forInvite: "for every invite!", inviteNow: "INVITE NOW",
+            watchSub: "Watch ads and earn real cash", perView: "Per View", dailyLimit: "Daily Limit",
+            watchAgain: "Watch Ad & Earn", dailyTasks: "Daily Tasks", leadersSub: "Ranked by real referrals & activity",
+            selectMethod: "Select Payment Method", accountNumber: "Account Number / Address", amount: "Amount (USDT)",
+            confirmWithdraw: "CONFIRM WITHDRAW", sendMoneyTo: "Send to this Address / Number", trxId: "Transaction ID / Hash",
+            confirmDeposit: "SUBMIT DEPOSIT",
+            navHome: "Home", navTasks: "Tasks", navLeaders: "Leaders", navWallet: "Wallet", navProfile: "Profile",
+            joinTitle: "Join Official Channels", joinDesc: "You must join all required Telegram channels before accessing the Mini App.",
+            btnVerify: "Verify Joined",
+            bannedTitle: "Account Suspended", bannedDesc: "Your Telegram ID has been banned by the administrator."
+        },
+        bn: {
+            admin: "অ্যাডমিন", back: "ফিরে যান", support: "সাপোর্ট", history: "হিস্ট্রি",
+            bannerSub: "অ্যাড দেখুন, টাস্ক করুন ও প্রতিদিন USDT আয় করুন",
+            currentBalance: "বর্তমান ব্যালেন্স", today: "আজকের আয়", withdraw: "উইথড্র", deposit: "ডিপোজিট",
+            referrals: "রেফারেল", totalEarned: "মোট আয়", referFriend: "বন্ধুদের ইনভাইট করুন",
+            getInvite: "পাবেন", forInvite: "প্রতি রেফারে!", inviteNow: "এখনই ইনভাইট করুন",
+            watchSub: "অ্যাড দেখুন এবং রিয়েল ক্যাশ আয় করুন", perView: "প্রতি ভিউ", dailyLimit: "দৈনিক লিমিট",
+            watchAgain: "অ্যাড দেখে আয় করুন", dailyTasks: "দৈনিক টাস্কসমূহ", leadersSub: "রিয়েল রেফারেল ও কাজের ভিত্তিতে র‍্যাঙ্কিং",
+            selectMethod: "পেমেন্ট মেথড সিলেক্ট করুন", accountNumber: "অ্যাকাউন্ট নম্বর / অ্যাড্রেস", amount: "পরিমাণ (USDT)",
+            confirmWithdraw: "উইথড্র নিশ্চিত করুন", sendMoneyTo: "এই নম্বর / অ্যাড্রেসে পাঠান", trxId: "ট্রানজেকশন আইডি / হ্যাশ",
+            confirmDeposit: "ডিপোজিট সাবমিট করুন",
+            navHome: "হোম", navTasks: "টাস্ক", navLeaders: "লিডার", navWallet: "ওয়ালেট", navProfile: "প্রোফাইল",
+            joinTitle: "অফিশিয়াল চ্যানেলগুলোতে জয়েন করুন", joinDesc: "অ্যাপটি ব্যবহার করতে নিচের সব টেলিগ্রাম চ্যানেলে জয়েন করা বাধ্যতামূলক।",
+            btnVerify: "ভেরিফাই করুন",
+            bannedTitle: "অ্যাকাউন্ট ব্যান করা হয়েছে", bannedDesc: "আপনার টেলিগ্রাম আইডিটি অ্যাডমিন কর্তৃক নিষিদ্ধ করা হয়েছে।"
+        }
+    };
+
+    const UI_TRANSLATIONS = {
+        "Verifying Telegram Session...": "টেলিগ্রাম সেশন যাচাই করা হচ্ছে...",
+        "Loading Workspace...": "অ্যাপ লোড হচ্ছে...", "Ready!": "প্রস্তুত!", "Loading...": "লোড হচ্ছে...",
+        "Trusted Platform": "বিশ্বস্ত প্ল্যাটফর্ম", "ID:": "আইডি:", "ACTIVE": "সক্রিয়", "INACTIVE": "নিষ্ক্রিয়",
+        "Watch & Earn": "দেখুন ও আয় করুন", "Watch ads and earn real cash": "বিজ্ঞাপন দেখে আয় করুন",
+        "Per View": "প্রতি ভিউ", "Daily Limit": "দৈনিক সীমা", "Watch Ad & Earn": "বিজ্ঞাপন দেখে আয় করুন",
+        "Daily Tasks": "দৈনিক কাজ", "Top Leaders": "শীর্ষ উপার্জনকারী", "Ranked by real referrals & activity": "রেফারেল ও কার্যক্রম অনুযায়ী তালিকা",
+        "Select Payment Method": "পেমেন্ট পদ্ধতি বেছে নিন", "Min Withdraw:": "সর্বনিম্ন উত্তোলন:",
+        "Balance:": "ব্যালেন্স:", "Min Deposit:": "সর্বনিম্ন জমা:", "Account Number / Address": "অ্যাকাউন্ট নম্বর / ঠিকানা",
+        "Enter number or wallet address": "নম্বর বা ওয়ালেট ঠিকানা লিখুন", "Amount (USDT)": "পরিমাণ (USDT)",
+        "Enter amount": "পরিমাণ লিখুন", "Enter deposit amount": "জমার পরিমাণ লিখুন", "Transaction ID / Sender Number": "লেনদেন আইডি / প্রেরকের নম্বর",
+        "Enter TrxID / Hash": "ট্রানজ্যাকশন আইডি / হ্যাশ লিখুন", "Send to this Address / Number": "এই ঠিকানা / নম্বরে পাঠান",
+        "Not Set": "সেট করা হয়নি", "User Profile": "ব্যবহারকারীর প্রোফাইল", "Name": "নাম", "Username": "ইউজারনেম",
+        "User ID": "ব্যবহারকারীর আইডি", "Account Status": "অ্যাকাউন্টের অবস্থা", "Active": "সক্রিয়", "Activate": "সক্রিয় করুন",
+        "Inactive (Fee:": "নিষ্ক্রিয় (ফি:", "Contact": "যোগাযোগ", "Earn": "আয়", "Withdraw": "উত্তোলন", "Deposit": "জমা",
+        "No earn history yet.": "এখনো আয়ের কোনো ইতিহাস নেই।", "No withdraw history yet.": "এখনো উত্তোলনের কোনো ইতিহাস নেই।",
+        "No deposit history yet.": "এখনো জমার কোনো ইতিহাস নেই।", "No active tasks right now.": "এখন কোনো সক্রিয় কাজ নেই।",
+        "No users yet": "এখনো কোনো ব্যবহারকারী নেই", "Referrals": "রেফারেল", "Refs": "রেফারেল",
+        "Task done!": "কাজ সম্পন্ন!", "Task limit reached!": "কাজের সীমা পূর্ণ হয়েছে!", "Reward:": "পুরস্কার:",
+        "Done:": "সম্পন্ন:", "User:": "ব্যবহারকারী:", "Approve": "অনুমোদন", "Reject": "প্রত্যাখ্যান",
+        "pending": "অপেক্ষমাণ", "approved": "অনুমোদিত", "rejected": "প্রত্যাখ্যাত",
+        "General": "সাধারণ", "Ads SDK": "বিজ্ঞাপন SDK", "Channels": "চ্যানেল", "Tasks": "কাজ",
+        "Rewards": "পুরস্কার", "Methods": "পদ্ধতি", "Withdraws": "উত্তোলন", "Deposits": "জমা", "Users": "ব্যবহারকারী",
+        "Bot Identity & Support": "বট পরিচিতি ও সহায়তা", "Bot Name": "বটের নাম", "Bot Username": "বট ইউজারনেম",
+        "Support ID (e.g. @LeomnzJ)": "সাপোর্ট আইডি (যেমন @LeomnzJ)", "Real Bot Token (Required for real Channel Verify)": "আসল বট টোকেন (চ্যানেল যাচাইয়ের জন্য প্রয়োজন)",
+        "Global Notice Banner": "সবার জন্য নোটিশ", "Leave empty to hide": "লুকাতে ফাঁকা রাখুন", "Optional Cloud Database URL": "ঐচ্ছিক ক্লাউড ডেটাবেস URL",
+        "Save All": "সব সংরক্ষণ", "Sync DB": "ডেটাবেস সিঙ্ক", "Real Ads SDK Settings": "বিজ্ঞাপন SDK সেটিংস",
+        "Ad Zone ID (Default: 11708853)": "Ad Zone ID (ডিফল্ট: 11708853)", "Ad Script URL (Default: //libtl.com/sdk.js)": "Ad Script URL (ডিফল্ট: //libtl.com/sdk.js)",
+        "Reward per Ad (USDT)": "প্রতি বিজ্ঞাপনের পুরস্কার (USDT)", "Daily Ad Limit": "দৈনিক বিজ্ঞাপন সীমা", "Save & Reload Ads SDK": "সংরক্ষণ করে বিজ্ঞাপন SDK রিলোড করুন",
+        "Force Join Channels": "অবশ্যই যোগ দিতে হবে এমন চ্যানেল", "Enter Channel Link, @username, or ID (-100...). Leave empty to disable force join.": "চ্যানেল লিংক, @username বা আইডি (-100...) লিখুন। বন্ধ রাখতে ফাঁকা রাখুন।",
+        "+ Add More": "+ আরও যোগ করুন", "Save Channels": "চ্যানেল সংরক্ষণ", "Add New Task": "নতুন কাজ যোগ করুন", "Task Title": "কাজের শিরোনাম",
+        "Task Link (https://...)": "কাজের লিংক (https://...)", "Reward (USDT)": "পুরস্কার (USDT)", "Max Users": "সর্বোচ্চ ব্যবহারকারী",
+        "Add Task": "কাজ যোগ করুন", "No tasks added yet.": "এখনো কোনো কাজ যোগ করা হয়নি।", "Activation & Commission Settings": "অ্যাকাউন্ট সক্রিয়করণ ও কমিশন সেটিংস",
+        "Account Activation Required": "অ্যাকাউন্ট সক্রিয় করা আবশ্যক", "Activation Fee (USDT)": "সক্রিয়করণ ফি (USDT)",
+        "Self Activation Bonus (For User)": "নিজে সক্রিয় করলে বোনাস", "Self Activation Bonus Amount (USDT)": "নিজে সক্রিয় করার বোনাস (USDT)",
+        "Refer Join Commission": "রেফারেলে যোগদানের কমিশন", "Refer Join Amount (USDT)": "রেফারেল যোগদান পরিমাণ (USDT)",
+        "Referrer Activation Commission": "রেফারকারীর সক্রিয়করণ কমিশন", "Task Refer Commission (%)": "কাজের রেফারেল কমিশন (%)",
+        "Task Refer Commission %": "কাজের রেফারেল কমিশন %", "Save Reward Settings": "পুরস্কারের সেটিংস সংরক্ষণ",
+        "Save All Methods": "সব পেমেন্ট পদ্ধতি সংরক্ষণ", "Withdraw Requests": "উত্তোলনের অনুরোধ", "Deposit Requests": "জমার অনুরোধ",
+        "Search User ID or Name...": "ব্যবহারকারীর আইডি বা নাম খুঁজুন...", "Number / Address": "নম্বর / ঠিকানা",
+        "Min Dep": "সর্বনিম্ন জমা", "Min With": "সর্বনিম্ন উত্তোলন", "Deposit Rate (৳/USDT)": "জমার হার (৳/USDT)",
+        "Withdraw Rate (৳/USDT)": "উত্তোলনের হার (৳/USDT)", "Channel ": "চ্যানেল ", "Join": "যোগ দিন",
+        "Not joined yet:": "এখনো যোগ দেননি:", "Please join all channels and try again.": "সব চ্যানেলে যোগ দিয়ে আবার চেষ্টা করুন।",
+        "Checking...": "যাচাই হচ্ছে...", "Please activate your account first!": "আগে আপনার অ্যাকাউন্ট সক্রিয় করুন!",
+        "Daily ad limit reached!": "দৈনিক বিজ্ঞাপন সীমা পূর্ণ হয়েছে!", "Ad was closed or failed to load.": "বিজ্ঞাপন বন্ধ হয়েছে বা লোড হয়নি।",
+        "Ad SDK (": "বিজ্ঞাপন SDK (", ") not loaded in this browser/blocker.": ") এই ব্রাউজারে লোড হয়নি।",
+        "Insufficient balance!": "পর্যাপ্ত ব্যালেন্স নেই!", "Account is banned!": "অ্যাকাউন্ট নিষিদ্ধ!",
+        "Minimum withdraw is ": "সর্বনিম্ন উত্তোলন ", "Minimum deposit is ": "সর্বনিম্ন জমা ",
+        "Withdraw request submitted!": "উত্তোলনের অনুরোধ জমা হয়েছে!", "Deposit request submitted!": "জমার অনুরোধ জমা হয়েছে!",
+        "Request ": "অনুরোধ ", "Balance updated!": "ব্যালেন্স আপডেট হয়েছে!", "Ban": "নিষিদ্ধ করুন", "Unban": "নিষেধাজ্ঞা তুলুন",
+        "Copied: ": "কপি হয়েছে: ", "Could not verify via Telegram API (CORS or network restriction in browser). Please verify inside Telegram or use a backend proxy.": "ব্রাউজারের নেটওয়ার্ক সীমাবদ্ধতার কারণে যাচাই করা যায়নি। টেলিগ্রামের ভেতরে আবার চেষ্টা করুন।",
+        "Real verification requires a Bot Token set in the Admin Panel. Please ask the owner to configure the Bot Token.": "চ্যানেল যাচাইয়ের জন্য অ্যাডমিন প্যানেলে বট টোকেন সেট করতে হবে। মালিককে টোকেন সেট করতে বলুন।",
+        "All channels verified!": "সব চ্যানেল যাচাই হয়েছে!", "Fill all task fields properly!": "কাজের সব তথ্য সঠিকভাবে পূরণ করুন!",
+        "Task added!": "কাজ যোগ হয়েছে!", "Task deleted!": "কাজ মুছে ফেলা হয়েছে!", "Methods & Dollar Rates updated!": "পেমেন্ট পদ্ধতি ও বিনিময় হার আপডেট হয়েছে!",
+        "General settings saved!": "সাধারণ সেটিংস সংরক্ষিত হয়েছে!", "Ads SDK updated!": "বিজ্ঞাপন SDK আপডেট হয়েছে!",
+        "Reward settings saved!": "পুরস্কারের সেটিংস সংরক্ষিত হয়েছে!", "Saved locally (no DB URL set)": "লোকালি সংরক্ষিত (ডেটাবেস URL সেট করা নেই)",
+        "Synced to Cloud DB!": "ক্লাউড ডেটাবেসে সিঙ্ক হয়েছে!", "Sync error: ": "সিঙ্ক ত্রুটি: ", "Cannot ban Owner!": "মালিককে নিষিদ্ধ করা যাবে না!",
+        "Ban status updated!": "নিষেধাজ্ঞার অবস্থা আপডেট হয়েছে!", "USDT": "USDT", "USDT ": "USDT "
+    };
+
+    let state = loadState();
+    let currentLang = localStorage.getItem("rs_lang") || "en";
+    let currentUser = null;
+    let isOwner = false;
+    let isAdminView = false;
+    let selectedMethod = "bkash";
+    let activeHistoryTab = "earn";
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORE_KEY);
+            if (raw) {
+                const p = JSON.parse(raw);
+                const mergedMethods = { ...DEFAULT_STATE.methods };
+                Object.keys(mergedMethods).forEach(k => {
+                    mergedMethods[k] = { ...DEFAULT_STATE.methods[k], ...((p.methods && p.methods[k]) || {}) };
+                });
+                return {
+                    ...DEFAULT_STATE,
+                    ...p,
+                    settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
+                    methods: mergedMethods,
+                    tasks: Array.isArray(p.tasks) ? p.tasks : [],
+                    users: p.users || {},
+                    requests: Array.isArray(p.requests) ? p.requests : []
+                };
+            }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("opacity-0", "translate-y-2");
+        t.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => {
+            t.classList.add("opacity-0", "translate-y-2");
+            t.classList.remove("opacity-100", "translate-y-0");
+        }, 2400);
+    }
+
+    async function copyTextValue(val) {
+        const text = String(val ?? "");
+        let copied = false;
+
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            }
+        } catch (e) {
+            // Fall back to the selection-based method for restricted WebViews.
+        }
+
+        if (!copied) {
+            const el = document.createElement("textarea");
+            el.value = text;
+            el.setAttribute("readonly", "");
+            el.style.position = "fixed";
+            el.style.top = "0";
+            el.style.left = "-9999px";
+            el.style.opacity = "0";
+            document.body.appendChild(el);
+            el.focus();
+            el.select();
+            el.setSelectionRange(0, el.value.length);
+            try {
+                copied = document.execCommand("copy");
+            } catch (e) {
+                copied = false;
+            }
+            document.body.removeChild(el);
+        }
+
+        showToast(copied ? "Copied: " + text : "Copy failed. Please try again.");
+    }
+    function copyTextById(id) {
+        const el = document.getElementById(id);
+        if (el) copyTextValue(el.value || el.innerText);
+    }
+
+    function isStrictlyOwner() {
+        return currentUser && String(currentUser.id) === String(OWNER_ID);
+    }
+
+    /* Dynamic Ads SDK Loader */
+    function loadAdsSDK() {
+        const zone = (state.settings.adZoneId || "11708853").trim();
+        const url = (state.settings.adScriptUrl || "//libtl.com/sdk.js").trim();
+        const existing = document.getElementById("dynamicAdSdk");
+        if (existing) existing.remove();
+        const s = document.createElement("script");
+        s.id = "dynamicAdSdk";
+        s.src = url;
+        s.setAttribute("data-zone", zone);
+        s.setAttribute("data-sdk", "show_" + zone);
+        s.async = true;
+        document.head.appendChild(s);
+    }
+
+    function getReferralId() {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const params = new URLSearchParams(window.location.search);
+        const candidates = [
+            tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param,
+            params.get("startapp"),
+            params.get("tgWebAppStartParam"),
+            params.get("start"),
+            params.get("ref")
+        ];
+        for (const candidate of candidates) {
+            const value = String(candidate || "").trim();
+            if (!value) continue;
+            return value.startsWith("ref_") ? value.slice(4).trim() : value;
+        }
+        return "";
+    }
+
+    function getReferralCount(userId) {
+        return Object.values(state.users).filter(user => String(user.referredBy || "") === String(userId)).length;
+    }
+
+    function rewardReferrer(referrerId, label, amount) {
+        const referrer = state.users[referrerId];
+        const reward = Number(amount);
+        if (!referrer || !Number.isFinite(reward) || reward <= 0) return;
+        referrer.balance = (Number(referrer.balance) || 0) + reward;
+        referrer.todayEarned = (Number(referrer.todayEarned) || 0) + reward;
+        referrer.totalEarned = (Number(referrer.totalEarned) || 0) + reward;
+        addEarnLog(referrerId, label, reward);
+    }
+
+    function settleReferralRewards(referredUser) {
+        const settings = state.settings;
+        const referrerId = referredUser.referredBy;
+        if (!referrerId || !state.users[referrerId]) return;
+
+        if (!referredUser.joinCommissionSettled) {
+            if (settings.refJoinOn) {
+                rewardReferrer(referrerId, "Referral Join Commission", settings.refJoinAmt);
+            }
+            referredUser.joinCommissionSettled = true;
+        }
+        if (!referredUser.activationCommissionSettled) {
+            if (settings.actCommOn) {
+                rewardReferrer(referrerId, "Referral Activation Commission", settings.actCommAmt);
+            }
+            referredUser.activationCommissionSettled = true;
+        }
+    }
+
+    /* Real User Detection (Telegram WebApp SDK) */
+    function initUser() {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const params = new URLSearchParams(window.location.search);
+        const queryUid = params.get("uid");
+        const referralId = getReferralId();
+        let isNewUser = false;
+
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+            tg.ready();
+            tg.expand();
+            const u = tg.initDataUnsafe.user;
+            currentUser = {
+                id: String(u.id),
+                name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "Telegram User",
+                username: u.username ? "@" + u.username : "No Username",
+                photo: u.photo_url || "https://placehold.co/100x100/f59e0b/ffffff?text=" + (u.first_name ? u.first_name[0] : "U")
+            };
+        } else {
+            const fallbackId = queryUid ? String(queryUid) : "guest_" + (localStorage.getItem("rs_guest_id") || (() => {
+                const g = Math.floor(100000 + Math.random() * 900000);
+                localStorage.setItem("rs_guest_id", g);
+                return g;
+            })());
+            currentUser = {
+                id: fallbackId,
+                name: "Guest User",
+                username: "Not in Telegram",
+                photo: "https://placehold.co/100x100/f59e0b/ffffff?text=TG"
+            };
+        }
+
+        isOwner = isStrictlyOwner();
+
+        if (!state.users[currentUser.id]) {
+            isNewUser = true;
+            state.users[currentUser.id] = {
+                id: currentUser.id,
+                name: currentUser.name,
+                username: currentUser.username,
+                photo: currentUser.photo,
+                balance: 0,
+                todayEarned: 0,
+                totalEarned: 0,
+                referrals: 0,
+                adsWatched: 0,
+                completedTasks: [],
+                earnHistory: [],
+                activated: !state.settings.activationOn,
+                banned: false,
+                joinedChannels: false,
+                referredBy: null,
+                joinCommissionSettled: false,
+                activationCommissionSettled: false
+            };
+        } else {
+            state.users[currentUser.id].name = currentUser.name;
+            state.users[currentUser.id].username = currentUser.username;
+            state.users[currentUser.id].photo = currentUser.photo;
+            if (!Array.isArray(state.users[currentUser.id].earnHistory)) state.users[currentUser.id].earnHistory = [];
+        }
+
+        const user = state.users[currentUser.id];
+        if (!Array.isArray(user.completedTasks)) user.completedTasks = [];
+        if (!Array.isArray(user.earnHistory)) user.earnHistory = [];
+        if (!Number.isFinite(Number(user.referrals))) user.referrals = 0;
+
+        // Attach the inviter once; referral totals are derived from referredBy records,
+        // so each successfully linked user contributes exactly +1 without duplicate counts.
+        if (!user.referredBy && referralId && referralId !== currentUser.id && state.users[referralId]) {
+            user.referredBy = referralId;
+
+            // If activation is not required, pay the join commission immediately.
+            if (!state.settings.activationOn && state.settings.refJoinOn && !user.joinCommissionSettled) {
+                rewardReferrer(referralId, "Referral Join Commission", state.settings.refJoinAmt);
+                user.joinCommissionSettled = true;
+            }
+        }
+        saveState();
+
+        // Strict Admin Button Visibility
+        const adminBtn = document.getElementById("adminToggleBtn");
+        adminBtn.style.display = isOwner ? "inline-flex" : "none";
+    }
+
+    function formatRequestDate(request) {
+        const parsedIdTime = String(request.id || "").match(/[WD](\d{10,})$/);
+        const value = request.createdAt || (parsedIdTime ? Number(parsedIdTime[1]) : null);
+        const date = value ? new Date(value) : null;
+        return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "Date unavailable";
+    }
+
+    function addEarnLog(uid, label, amount) {
+        const u = state.users[uid];
+        if (!u) return;
+        if (!Array.isArray(u.earnHistory)) u.earnHistory = [];
+        u.earnHistory.unshift({ label, amount, date: new Date().toLocaleString() });
+    }
+
+    /* Channel Input Parser & REAL Telegram getChatMember Verification */
+    function parseChannelChatId(raw) {
+        const v = (raw || "").trim();
+        if (!v) return "";
+        if (v.startsWith("-100") || v.startsWith("@")) return v;
+        const m = v.match(/t\.me\/([a-zA-Z0-9_]+)/);
+        if (m && m[1]) return "@" + m[1];
+        return v;
+    }
+
+    function buildChannelUrl(raw) {
+        const v = (raw || "").trim();
+        if (v.startsWith("http://") || v.startsWith("https://")) return v;
+        if (v.startsWith("@")) return "https://t.me/" + v.slice(1);
+        return "https://t.me/" + v;
+    }
+
+    function notificationChatId(raw) {
+        const value = (raw || "").trim();
+        if (!value) return "";
+        if (/^-?\d+$/.test(value) || value.startsWith("@")) return value;
+        const privateChannel = value.match(/t\.me\/c\/(\d+)/i);
+        if (privateChannel) return "-100" + privateChannel[1];
+        const username = value.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([a-zA-Z0-9_]+)/i);
+        if (username && !["joinchat", "+"] .includes(username[1])) return "@" + username[1];
+        return "";
+    }
+
+    function escapeTelegramHtml(value) {
+        return String(value ?? "").replace(/[&<>\"]/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "\\\"": "&quot;"
+        }[char]));
+    }
+
+    async function sendRequestNotification(type, request) {
+        const s = state.settings;
+        const enabled = type === "withdraw" ? s.withdrawNotifyOn : s.depositNotifyOn;
+        const destination = type === "withdraw" ? s.withdrawNotifyChat : s.depositNotifyChat;
+        if (!enabled) return;
+
+        const token = (s.botToken || "").trim();
+        const chatId = notificationChatId(destination);
+        if (!token || !chatId) {
+            console.error("Telegram notification skipped: configure a valid bot token and destination in Admin → Channels.");
+            return;
+        }
+
+        const methodName = METHOD_META[request.method]?.name || request.method.toUpperCase();
+        const title = type === "withdraw" ? "Withdrawal Request" : "Deposit Request";
+        const bdtLine = request.bdtAmount
+            ? `\n💱 <b>BDT equivalent:</b> ৳${Number(request.bdtAmount).toFixed(2)} (rate: ${Number(request.rate).toFixed(2)} BDT/USDT)`
+            : "";
+        const message = [
+            `📥 <b>New ${title}</b>`,
+            "",
+            `👤 <b>Name:</b> ${escapeTelegramHtml(request.userName)}`,
+            `🆔 <b>User ID:</b> <code>${escapeTelegramHtml(request.userId)}</code>`,
+            `🏦 <b>Method:</b> ${escapeTelegramHtml(methodName)}`,
+            `📬 <b>${type === "withdraw" ? "Account / Address" : "Transaction ID / Sender"}:</b> <code>${escapeTelegramHtml(request.account)}</code>`,
+            `💰 <b>Amount:</b> ${Number(request.amount).toFixed(2)} USDT${bdtLine}`,
+            `🕒 <b>Date:</b> ${escapeTelegramHtml(formatRequestDate(request))}`,
+            `🧾 <b>Request ID:</b> <code>${escapeTelegramHtml(request.id)}</code>`
+        ].join("\n");
+
+        try {
+            const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML" })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) console.error("Telegram notification error:", result);
+        } catch (error) {
+            console.error("Telegram notification failed:", error);
+        }
+    }
+
+    function checkForceJoin() {
+        const channels = (state.settings.channels || []).filter(c => c && c.trim());
+        const u = state.users[currentUser.id];
+        const screen = document.getElementById("forceJoinScreen");
+        if (channels.length === 0 || isOwner || u.joinedChannels) {
+            screen.classList.add("hidden");
+            screen.classList.remove("flex");
+            return;
+        }
+        document.getElementById("fjChannelsList").innerHTML = channels.map((ch, idx) => `
+            <a href="${buildChannelUrl(ch)}" target="_blank" class="moving-white w-full py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs flex items-center justify-between">
+                <span class="truncate"><i class="fa-brands fa-telegram mr-1.5"></i> Channel ${idx + 1}: ${ch}</span>
+                <span class="px-2 py-0.5 rounded bg-sky-500 text-white text-[10px]">Join</span>
+            </a>`).join("");
+        screen.classList.remove("hidden");
+        screen.classList.add("flex");
+    }
+
+    async function verifyAllChannels() {
+        const channels = (state.settings.channels || []).filter(c => c && c.trim());
+        const errBox = document.getElementById("fjErrorBox");
+        errBox.classList.add("hidden");
+
+        const token = (state.settings.botToken || "").trim();
+        if (!token) {
+            errBox.textContent = "Real verification requires a Bot Token set in the Admin Panel. Please ask the owner to configure the Bot Token.";
+            errBox.classList.remove("hidden");
+            return;
+        }
+
+        const btn = document.getElementById("fjVerifyBtn");
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
+
+        try {
+            const missing = [];
+            for (const ch of channels) {
+                const chatId = parseChannelChatId(ch);
+                const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/getChatMember?chat_id=${encodeURIComponent(chatId)}&user_id=${encodeURIComponent(currentUser.id)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.ok || !data.result || !["member", "administrator", "creator"].includes(data.result.status)) {
+                    missing.push(ch);
+                }
+            }
+            if (missing.length > 0) {
+                errBox.innerHTML = `Not joined yet: <b>${missing.join(", ")}</b>. Please join all channels and try again.`;
+                errBox.classList.remove("hidden");
+            } else {
+                state.users[currentUser.id].joinedChannels = true;
+                saveState();
+                checkForceJoin();
+                showToast("All channels verified!");
+            }
+        } catch (e) {
+            errBox.textContent = "Could not verify via Telegram API (CORS or network restriction in browser). Please verify inside Telegram or use a backend proxy.";
+            errBox.classList.remove("hidden");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${I18N[currentLang].btnVerify}</span>`;
+        }
+    }
+
+    function openSupport() {
+        const sup = (state.settings.supportId || "@LeomnzJ").replace("@", "");
+        window.open("https://t.me/" + sup, "_blank");
+    }
+
+    /* Render UI */
+    function renderAll() {
+        const s = state.settings;
+        const u = state.users[currentUser.id];
+        document.getElementById("hdrBotName").textContent = s.botName;
+        document.getElementById("bannerBotTitle").textContent = s.botName;
+        document.getElementById("hdrBotUser").textContent = s.botUsername;
+
+        const nb = document.getElementById("noticeBanner");
+        if (s.notice.trim()) {
+            nb.classList.remove("hidden");
+            document.getElementById("noticeText").textContent = s.notice;
+        } else nb.classList.add("hidden");
+
+        const banned = u.banned && !isOwner;
+        document.getElementById("bannedOverlay").classList.toggle("hidden", !banned);
+        document.getElementById("userPanel").style.display = (banned || isAdminView) ? "none" : "block";
+        document.getElementById("adminPanel").style.display = (isOwner && isAdminView) ? "block" : "none";
+        document.getElementById("bottomNav").style.display = (banned || isAdminView) ? "none" : "block";
+
+        // Home
+        document.getElementById("homeAvatar").src = currentUser.photo;
+        document.getElementById("homeName").textContent = u.name;
+        document.getElementById("homeId").textContent = u.id;
+        document.getElementById("homeBalance").textContent = u.balance.toFixed(2);
+        document.getElementById("homeToday").textContent = u.todayEarned.toFixed(2);
+        document.getElementById("homeRefs").textContent = getReferralCount(u.id);
+        document.getElementById("homeTotalEarned").textContent = u.totalEarned.toFixed(2);
+        document.getElementById("refRewardLabel").textContent = s.refJoinOn ? s.refJoinAmt.toFixed(2) : "0.00";
+        const botUsername = String(s.botUsername || "").replace(/^@/, "").trim();
+        document.getElementById("refLinkInput").value = `https://t.me/${botUsername}?startapp=ref_${encodeURIComponent(u.id)}`;
+
+        const isAct = !s.activationOn || u.activated;
+        const actBadge = document.getElementById("activationBadge");
+        actBadge.textContent = isAct ? "ACTIVE" : "INACTIVE";
+        actBadge.className = isAct
+            ? "text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+            : "text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-500/15 text-red-500 border border-red-500/30";
+
+        // Ads & Tasks
+        document.getElementById("adRewardVal").textContent = s.adReward.toFixed(2);
+        document.getElementById("adsWatchedCount").textContent = u.adsWatched;
+        document.getElementById("adsMaxCount").textContent = s.dailyAdLimit;
+        renderTasks();
+        renderLeaders();
+        renderWallet();
+
+        // Profile
+        document.getElementById("profPhoto").src = currentUser.photo;
+        document.getElementById("profName").textContent = u.name;
+        document.getElementById("profUsername").textContent = u.username;
+        document.getElementById("profId").textContent = u.id;
+        document.getElementById("profActStatus").textContent = isAct ? "Active ✅" : `Inactive (Fee: ${s.activationFee} USDT)`;
+        document.getElementById("profActBtn").classList.toggle("hidden", isAct);
+        const sup = s.supportId || "@LeomnzJ";
+        document.getElementById("profSupportName").textContent = sup;
+        document.getElementById("profSupportLink").href = "https://t.me/" + sup.replace("@", "");
+
+        applyLang();
+        checkForceJoin();
+    }
+
+    function renderTasks() {
+        const u = state.users[currentUser.id];
+        const container = document.getElementById("dailyTasksList");
+        const activeTasks = state.tasks.filter(t => t.doneCount < t.maxUsers);
+        if (activeTasks.length === 0) {
+            container.innerHTML = `<div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">No active tasks right now.</div>`;
+            return;
+        }
+        container.innerHTML = activeTasks.map(t => {
+            const done = u.completedTasks.includes(t.id);
+            return `
+            <div class="moving-white bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-amber-200/60 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-sky-500 text-white flex items-center justify-center text-lg shrink-0"><i class="fa-brands fa-telegram"></i></div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${t.title}</div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500">+${t.reward.toFixed(2)} USDT</span>
+                            <span class="text-[10px] text-slate-400">${t.doneCount}/${t.maxUsers}</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="completeTask('${t.id}')" ${done ? 'disabled' : ''} class="moving-white w-9 h-9 rounded-xl ${done ? 'bg-emerald-500 text-white' : 'bg-slate-900 dark:bg-amber-500 text-white'} flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${done ? 'fa-check' : 'fa-arrow-right'} text-xs"></i>
+                </button>
+            </div>`;
+        }).join("");
+    }
+
+    function watchAdReward() {
+        const u = state.users[currentUser.id];
+        const s = state.settings;
+        if (s.activationOn && !u.activated) return showToast("Please activate your account first!");
+        if (u.adsWatched >= s.dailyAdLimit) return showToast("Daily ad limit reached!");
+
+        const fnName = "show_" + (s.adZoneId || "11708853").trim();
+        if (typeof window[fnName] === "function") {
+            try {
+                const p = window[fnName]();
+                if (p && typeof p.then === "function") {
+                    p.then(() => creditAdReward()).catch(() => showToast("Ad was closed or failed to load."));
+                } else {
+                    creditAdReward();
+                }
+            } catch (e) {
+                showToast("Ad SDK error: " + e.message);
+            }
+        } else {
+            showToast("Ad SDK (" + fnName + ") not loaded in this browser/blocker.");
+        }
+    }
+
+    function creditAdReward() {
+        const u = state.users[currentUser.id];
+        const s = state.settings;
+        u.adsWatched++;
+        u.balance += s.adReward;
+        u.todayEarned += s.adReward;
+        u.totalEarned += s.adReward;
+        addEarnLog(u.id, "Watched Ad", s.adReward);
+        saveState();
+        renderAll();
+        showToast(`+${s.adReward.toFixed(2)} USDT earned!`);
+    }
+
+    function completeTask(tid) {
+        const u = state.users[currentUser.id];
+        const t = state.tasks.find(x => x.id === tid);
+        if (!t || u.completedTasks.includes(tid)) return;
+        if (t.doneCount >= t.maxUsers) return showToast("Task limit reached!");
+        if (t.link) window.open(t.link, "_blank");
+        u.completedTasks.push(tid);
+        t.doneCount++;
+        u.balance += t.reward;
+        u.todayEarned += t.reward;
+        u.totalEarned += t.reward;
+        addEarnLog(u.id, "Task: " + t.title, t.reward);
+        saveState();
+        renderAll();
+        showToast(`Task done! +${t.reward.toFixed(2)} USDT`);
+    }
+
+    function activateMyAccount() {
+        const u = state.users[currentUser.id];
+        const s = state.settings;
+        if (u.activated) return;
+        if (u.balance < s.activationFee) return showToast(`Need ${s.activationFee} USDT balance to activate!`);
+        u.balance -= s.activationFee;
+        u.activated = true;
+        if (u.referredBy) settleReferralRewards(u);
+        if (s.selfActBonusOn && s.selfActBonusAmt > 0) {
+            u.balance += s.selfActBonusAmt;
+            u.todayEarned += s.selfActBonusAmt;
+            u.totalEarned += s.selfActBonusAmt;
+            addEarnLog(u.id, "Self Activation Bonus", s.selfActBonusAmt);
+            showToast(`Activated! +${s.selfActBonusAmt} USDT bonus!`);
+        } else {
+            showToast("Account Activated!");
+        }
+        saveState();
+        renderAll();
+    }
+
+    /* Profile History Sub-View */
+    function openProfileHistory() {
+        document.getElementById("profileMainView").classList.add("hidden");
+        document.getElementById("profileHistoryView").classList.remove("hidden");
+        switchHistoryTab(activeHistoryTab);
+    }
+    function closeProfileHistory() {
+        document.getElementById("profileHistoryView").classList.add("hidden");
+        document.getElementById("profileMainView").classList.remove("hidden");
+    }
+    function switchHistoryTab(tab) {
+        activeHistoryTab = tab;
+        document.querySelectorAll(".htab-btn").forEach(b => {
+            const active = b.dataset.htab === tab;
+            b.className = active
+                ? "htab-btn py-2 rounded-xl text-[11px] font-bold bg-amber-500 text-white"
+                : "htab-btn py-2 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-300";
+        });
+        const listEl = document.getElementById("profileHistoryList");
+        const u = state.users[currentUser.id];
+        if (tab === "earn") {
+            const items = u.earnHistory || [];
+            listEl.innerHTML = items.map(i => `
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+                    <div><div class="font-bold">${i.label}</div><div class="text-[10px] text-slate-400">${i.date}</div></div>
+                    <div class="font-extrabold text-emerald-500">+${i.amount.toFixed(2)} USDT</div>
+                </div>`).join("") || `<div class="text-center text-xs text-slate-400 py-6">No earn history yet.</div>`;
+        } else {
+            const items = state.requests.filter(r => r.userId === u.id && r.type === tab).reverse();
+            listEl.innerHTML = items.map(r => {
+                const bdtLine = r.bdtAmount ? `<div class="text-[10px] font-bold text-amber-500">৳ ${Number(r.bdtAmount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BDT</div>` : "";
+                return `
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+                    <div><div class="font-bold uppercase">${METHOD_META[r.method]?.name || r.method}</div><div class="text-[10px] text-slate-400">${r.account}</div><div class="text-[10px] text-slate-400">${formatRequestDate(r)}</div><div class="text-[10px] text-slate-500">Request ID: ${r.id}</div></div>
+                    <div class="text-right"><div class="font-extrabold">${Number(r.amount).toFixed(2)} USDT</div>${bdtLine}<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500">${r.status}</span></div>
+                </div>`;
+            }).join("") || `<div class="text-center text-xs text-slate-400 py-6">No ${tab} history yet.</div>`;
+        }
+    }
+
+    /* Leaders */
+    function renderLeaders() {
+        const list = Object.values(state.users)
+            .map(user => ({ ...user, referralCount: getReferralCount(user.id) }))
+            .sort((a, b) => (b.referralCount - a.referralCount) || (b.totalEarned - a.totalEarned));
+        const podium = document.getElementById("leadersPodium");
+        const top3 = [list[1], list[0], list[2]];
+        const colors = ["bg-slate-400/30 h-24", "bg-gradient-to-b from-amber-400 to-orange-500 h-32", "bg-amber-700/40 h-20"];
+        const medals = ["🥈", "🥇", "🥉"];
+        podium.innerHTML = top3.map((u, i) => u ? `
+            <div class="flex flex-col items-center w-24">
+                <img src="${u.photo}" onerror="this.src='https://placehold.co/60x60/f59e0b/fff?text=U'" class="w-12 h-12 rounded-full border-2 ${i===1?'border-amber-400':'border-slate-400'} object-cover mb-1">
+                <div class="w-full ${colors[i]} rounded-t-xl flex flex-col items-center justify-center p-1 text-center">
+                    <span class="text-lg">${medals[i]}</span>
+                    <span class="text-[10px] font-bold bg-black/30 text-white px-1.5 rounded-full">${u.referralCount} Refs</span>
+                </div>
+                <span class="text-[10px] font-bold mt-1 truncate w-full text-center">${u.name}</span>
+            </div>` : "").join("");
+
+        document.getElementById("leadersList").innerHTML = list.map((u, idx) => `
+            <div class="px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-extrabold text-slate-400 w-5">#${idx + 1}</span>
+                    <div><div class="text-xs font-bold">${u.name}</div><div class="text-[10px] text-amber-500 font-semibold">${u.referralCount} Referrals</div></div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300">${u.totalEarned.toFixed(2)} 🥭</span>
+            </div>`).join("") || `<div class="p-4 text-center text-xs text-slate-400">No users yet</div>`;
+    }
+
+    /* Wallet */
+    function switchWalletMode(mode) {
+        const isW = mode === "withdraw";
+        document.getElementById("withdrawFormBox").classList.toggle("hidden", !isW);
+        document.getElementById("depositFormBox").classList.toggle("hidden", isW);
+        document.getElementById("wTabWithdraw").className = isW ? "moving-white py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white" : "moving-white py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300";
+        document.getElementById("wTabDeposit").className = !isW ? "moving-white py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-white" : "moving-white py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300";
+    }
+
+    function renderWallet() {
+        const grid = document.getElementById("walletMethodsGrid");
+        const enabledKeys = Object.keys(state.methods).filter(k => state.methods[k].enabled);
+        if (!enabledKeys.includes(selectedMethod) && enabledKeys.length) selectedMethod = enabledKeys[0];
+
+        grid.innerHTML = enabledKeys.map(k => {
+            const meta = METHOD_META[k];
+            const active = selectedMethod === k;
+            return `
+            <button onclick="selectedMethod='${k}';renderWallet();" class="moving-white p-2.5 rounded-xl border ${active ? 'border-amber-500 bg-amber-500/15' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'} flex flex-col items-center gap-1">
+                <i class="${meta.icon} text-lg" style="color:${meta.color}"></i>
+                <span class="text-[10px] font-bold">${meta.name}</span>
+            </button>`;
+        }).join("");
+
+        const m = state.methods[selectedMethod] || { minWith: 0, minDep: 0, address: "Not Set" };
+        document.getElementById("wdMinLabel").textContent = m.minWith;
+        document.getElementById("wdBalLabel").textContent = state.users[currentUser.id].balance.toFixed(2);
+        document.getElementById("depMinLabel").textContent = m.minDep;
+        document.getElementById("depTargetAddress").textContent = m.address || "Not Set";
+        updateLiveRates();
+    }
+
+    function isBdtMethod(methodKey) {
+        return methodKey === "bkash" || methodKey === "nagad";
+    }
+
+    function updateLiveRates() {
+        const m = state.methods[selectedMethod] || {};
+        const wdAmt = parseFloat(document.getElementById("wdAmount").value);
+        const depAmt = parseFloat(document.getElementById("depAmount").value);
+        const wdBox = document.getElementById("wdCalcBox");
+        const depBox = document.getElementById("depCalcBox");
+
+        if (isBdtMethod(selectedMethod) && !isNaN(wdAmt) && wdAmt > 0) {
+            const rate = parseFloat(m.withRate) || 120;
+            const bdt = wdAmt * rate;
+            wdBox.innerHTML = `You will receive ৳ ${bdt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BDT <span class="font-normal opacity-80">(Rate: 1 USDT = ${rate} BDT)</span>`;
+            wdBox.classList.remove("hidden");
+        } else {
+            wdBox.classList.add("hidden");
+        }
+
+        if (isBdtMethod(selectedMethod) && !isNaN(depAmt) && depAmt > 0) {
+            const rate = parseFloat(m.depRate) || 120;
+            const bdt = depAmt * rate;
+            depBox.innerHTML = `Send ৳ ${bdt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BDT <span class="font-normal opacity-80">(Rate: 1 USDT = ${rate} BDT)</span>`;
+            depBox.classList.remove("hidden");
+        } else {
+            depBox.classList.add("hidden");
+        }
+    }
+
+    function submitWithdraw() {
+        const u = state.users[currentUser.id];
+        if (u.banned && !isOwner) return showToast("Account is banned!");
+        const m = state.methods[selectedMethod];
+        const acc = document.getElementById("wdAccount").value.trim();
+        const amt = parseFloat(document.getElementById("wdAmount").value);
+        if (!acc || isNaN(amt) || amt < m.minWith) return showToast(`Minimum withdraw is ${m.minWith} USDT`);
+        if (amt > u.balance) return showToast("Insufficient balance!");
+        u.balance -= amt;
+        const rate = isBdtMethod(selectedMethod) ? (parseFloat(m.withRate) || 120) : null;
+        const bdtAmount = rate ? Number((amt * rate).toFixed(2)) : null;
+        const request = { id: "W" + Date.now(), createdAt: new Date().toISOString(), userId: u.id, userName: u.name, type: "withdraw", method: selectedMethod, account: acc, amount: amt, bdtAmount, rate, status: "pending" };
+        state.requests.push(request);
+        saveState();
+        void sendRequestNotification("withdraw", request);
+        document.getElementById("wdAccount").value = "";
+        document.getElementById("wdAmount").value = "";
+        updateLiveRates();
+        renderAll();
+        showToast("Withdraw request submitted!");
+    }
+
+    function submitDeposit() {
+        const u = state.users[currentUser.id];
+        if (u.banned && !isOwner) return showToast("Account is banned!");
+        const m = state.methods[selectedMethod];
+        const amt = parseFloat(document.getElementById("depAmount").value);
+        const trx = document.getElementById("depTrx").value.trim();
+        if (!trx || isNaN(amt) || amt < m.minDep) return showToast(`Minimum deposit is ${m.minDep} USDT`);
+        const rate = isBdtMethod(selectedMethod) ? (parseFloat(m.depRate) || 120) : null;
+        const bdtAmount = rate ? Number((amt * rate).toFixed(2)) : null;
+        const request = { id: "D" + Date.now(), createdAt: new Date().toISOString(), userId: u.id, userName: u.name, type: "deposit", method: selectedMethod, account: trx, amount: amt, bdtAmount, rate, status: "pending" };
+        state.requests.push(request);
+        saveState();
+        void sendRequestNotification("deposit", request);
+        document.getElementById("depAmount").value = "";
+        document.getElementById("depTrx").value = "";
+        updateLiveRates();
+        renderAll();
+        showToast("Deposit request submitted!");
+    }
+
+    /* Navigation, Theme & Language */
+    function switchUserTab(tab) {
+        document.querySelectorAll("#userPanel > section").forEach(s => s.classList.add("hidden"));
+        document.getElementById("tab-" + tab).classList.remove("hidden");
+        document.querySelectorAll(".utab-btn").forEach(b => {
+            const active = b.dataset.utab === tab;
+            b.className = active
+                ? "utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                : "utab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400";
+        });
+    }
+
+    function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle("dark");
+        document.getElementById("themeIcon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+    }
+
+    function toggleLang() {
+        currentLang = currentLang === "en" ? "bn" : "en";
+        localStorage.setItem("rs_lang", currentLang);
+        applyLang();
+    }
+
+    function translateVisibleText() {
+        const entries = Object.entries(UI_TRANSLATIONS).sort((a, b) => b[0].length - a[0].length);
+        const replacements = currentLang === "bn" ? entries : entries.map(([en, bn]) => [bn, en]).sort((a, b) => b[0].length - a[0].length);
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+            if (!node.parentElement || node.parentElement.closest("[data-i18n], script, style")) continue;
+            let text = node.nodeValue;
+            for (const [from, to] of replacements) {
+                if (text.includes(from)) text = text.split(from).join(to);
+            }
+            if (text !== node.nodeValue) node.nodeValue = text;
+        }
+        document.querySelectorAll("input[placeholder]").forEach(input => {
+            const entriesForPlaceholder = currentLang === "bn" ? entries : replacements;
+            for (const [from, to] of entriesForPlaceholder) {
+                if (input.placeholder.includes(from)) input.placeholder = input.placeholder.split(from).join(to);
+            }
+        });
+    }
+
+    function applyLang() {
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.getElementById("langBadge").textContent = currentLang === "en" ? "BN" : "EN";
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const k = el.getAttribute("data-i18n");
+            if (dict[k]) el.textContent = dict[k];
+        });
+        document.getElementById("adminToggleText").textContent = isAdminView ? dict.back : dict.admin;
+        translateVisibleText();
+    }
+
+    /* =================================================================
+       ADMIN PANEL FUNCTIONS (HARD-GUARDED BY isOwner)
+       ================================================================= */
+    function toggleAdminMode() {
+        if (!isOwner) return;
+        isAdminView = !isAdminView;
+        if (isAdminView) populateAdmin();
+        renderAll();
+    }
+
+    function switchAdminTab(tab) {
+        if (!isOwner) return;
+        document.querySelectorAll(".a-sec").forEach(s => s.classList.add("hidden"));
+        document.getElementById(tab).classList.remove("hidden");
+        document.querySelectorAll(".atab-btn").forEach(b => {
+            const active = b.dataset.atab === tab;
+            b.className = active
+                ? "atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-gradient-to-r from-pink-600 to-purple-600 text-white"
+                : "atab-btn moving-white shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800";
+        });
+        if (tab === "a-withdraws") renderAdminRequests("withdraw");
+        if (tab === "a-deposits") renderAdminRequests("deposit");
+        if (tab === "a-users") renderAdminUsers();
+        if (tab === "a-tasks") renderAdminTasks();
+    }
+
+    function populateAdmin() {
+        const s = state.settings;
+        document.getElementById("admBotName").value = s.botName;
+        document.getElementById("admBotUser").value = s.botUsername;
+        document.getElementById("admSupportId").value = s.supportId || "@LeomnzJ";
+        document.getElementById("admBotToken").value = s.botToken;
+        document.getElementById("admNotice").value = s.notice;
+        document.getElementById("admDbUrl").value = s.dbUrl;
+        // Ads
+        document.getElementById("admAdZone").value = s.adZoneId || "11708853";
+        document.getElementById("admAdUrl").value = s.adScriptUrl || "//libtl.com/sdk.js";
+        document.getElementById("admAdReward").value = s.adReward;
+        document.getElementById("admAdLimit").value = s.dailyAdLimit;
+        // Channels and request notifications
+        const chBox = document.getElementById("adminChannelsRows");
+        chBox.innerHTML = "";
+        (s.channels || []).forEach(c => addChannelInputRow(c));
+        document.getElementById("admWithdrawNotifyOn").checked = !!s.withdrawNotifyOn;
+        document.getElementById("admWithdrawNotifyChat").value = s.withdrawNotifyChat || "";
+        document.getElementById("admDepositNotifyOn").checked = !!s.depositNotifyOn;
+        document.getElementById("admDepositNotifyChat").value = s.depositNotifyChat || "";
+        // Commissions
+        document.getElementById("admActOn").checked = s.activationOn;
+        document.getElementById("admActFee").value = s.activationFee;
+        document.getElementById("admSelfBonusOn").checked = s.selfActBonusOn;
+        document.getElementById("admSelfBonusAmt").value = s.selfActBonusAmt;
+        document.getElementById("admRefJoinOn").checked = s.refJoinOn;
+        document.getElementById("admRefJoinAmt").value = s.refJoinAmt;
+        document.getElementById("admActCommOn").checked = s.actCommOn;
+        document.getElementById("admActCommAmt").value = s.actCommAmt;
+        document.getElementById("admTaskCommOn").checked = s.taskCommOn;
+        document.getElementById("admTaskCommPct").value = s.taskCommPct;
+
+        const mc = document.getElementById("adminMethodsContainer");
+        mc.innerHTML = Object.keys(state.methods).map(k => {
+            const m = state.methods[k];
+            const meta = METHOD_META[k];
+            const rateFields = isBdtMethod(k) ? `
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                        <label class="text-[10px] text-amber-400 font-semibold">Deposit Rate (৳/USDT)</label>
+                        <input id="m_deprate_${k}" type="number" step="0.01" value="${m.depRate ?? 120}" placeholder="120" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-amber-400/40 text-xs">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-emerald-400 font-semibold">Withdraw Rate (৳/USDT)</label>
+                        <input id="m_withrate_${k}" type="number" step="0.01" value="${m.withRate ?? 120}" placeholder="120" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-emerald-400/40 text-xs">
+                    </div>
+                </div>` : "";
+            return `
+            <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold flex items-center gap-2"><i class="${meta.icon}" style="color:${meta.color}"></i> ${meta.name}</span>
+                    <input id="m_on_${k}" type="checkbox" ${m.enabled?'checked':''} class="w-4 h-4 accent-emerald-500">
+                </div>
+                <input id="m_addr_${k}" type="text" value="${m.address}" placeholder="Number / Address" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="m_dep_${k}" type="number" value="${m.minDep}" placeholder="Min Dep" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <input id="m_with_${k}" type="number" value="${m.minWith}" placeholder="Min With" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                </div>
+                ${rateFields}
+            </div>`;
+        }).join("");
+        renderAdminTasks();
+        renderAdminRequests("withdraw");
+        renderAdminRequests("deposit");
+        renderAdminUsers();
+    }
+
+    function saveAdminGeneral() {
+        const s = state.settings;
+        s.botName = document.getElementById("admBotName").value.trim() || "RS TRUST INCOME";
+        s.botUsername = document.getElementById("admBotUser").value.trim();
+        s.supportId = document.getElementById("admSupportId").value.trim() || "@LeomnzJ";
+        s.botToken = document.getElementById("admBotToken").value.trim();
+        s.notice = document.getElementById("admNotice").value.trim();
+        s.dbUrl = document.getElementById("admDbUrl").value.trim();
+        saveState();
+        renderAll();
+        showToast("General settings saved!");
+    }
+
+    function saveAdminAds() {
+        const s = state.settings;
+        s.adZoneId = document.getElementById("admAdZone").value.trim() || "11708853";
+        s.adScriptUrl = document.getElementById("admAdUrl").value.trim() || "//libtl.com/sdk.js";
+        s.adReward = parseFloat(document.getElementById("admAdReward").value) || 0;
+        s.dailyAdLimit = parseInt(document.getElementById("admAdLimit").value) || 1;
+        saveState();
+        loadAdsSDK();
+        renderAll();
+        showToast("Ads SDK updated!");
+    }
+
+    function addChannelInputRow(val = "") {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        row.innerHTML = `
+            <input type="text" value="${val}" placeholder="@channel or -100... or https://t.me/..." class="adm-ch-input flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <button onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-red-500/20 text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+        `;
+        document.getElementById("adminChannelsRows").appendChild(row);
+    }
+
+    function saveAdminChannels() {
+        const vals = Array.from(document.querySelectorAll(".adm-ch-input")).map(i => i.value.trim()).filter(Boolean);
+        state.settings.channels = vals;
+        state.settings.withdrawNotifyOn = document.getElementById("admWithdrawNotifyOn").checked;
+        state.settings.withdrawNotifyChat = document.getElementById("admWithdrawNotifyChat").value.trim();
+        state.settings.depositNotifyOn = document.getElementById("admDepositNotifyOn").checked;
+        state.settings.depositNotifyChat = document.getElementById("admDepositNotifyChat").value.trim();
+        saveState();
+        renderAll();
+        showToast(`Saved ${vals.length} channel(s) and notification settings!`);
+    }
+
+    function addNewTask() {
+        const title = document.getElementById("newTaskTitle").value.trim();
+        const link = document.getElementById("newTaskLink").value.trim();
+        const reward = parseFloat(document.getElementById("newTaskReward").value);
+        const maxUsers = parseInt(document.getElementById("newTaskMax").value);
+        if (!title || isNaN(reward) || isNaN(maxUsers) || maxUsers < 1) return showToast("Fill all task fields properly!");
+        state.tasks.push({ id: "T" + Date.now(), title, link, reward, maxUsers, doneCount: 0 });
+        document.getElementById("newTaskTitle").value = "";
+        document.getElementById("newTaskLink").value = "";
+        document.getElementById("newTaskReward").value = "";
+        document.getElementById("newTaskMax").value = "";
+        saveState();
+        renderAdminTasks();
+        renderAll();
+        showToast("Task added!");
+    }
+
+    function deleteTask(tid) {
+        state.tasks = state.tasks.filter(t => t.id !== tid);
+        saveState();
+        renderAdminTasks();
+        renderAll();
+        showToast("Task deleted!");
+    }
+
+    function renderAdminTasks() {
+        const c = document.getElementById("adminTasksList");
+        c.innerHTML = state.tasks.map(t => `
+            <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                <div class="min-w-0">
+                    <div class="font-bold truncate">${t.title}</div>
+                    <div class="text-[10px] text-slate-400">Reward: ${t.reward} USDT • Done: ${t.doneCount}/${t.maxUsers}</div>
+                </div>
+                <button onclick="deleteTask('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-red-500 font-bold"><i class="fa-solid fa-trash"></i></button>
+            </div>`).join("") || `<div class="text-center text-xs text-slate-400 py-3">No tasks added yet.</div>`;
+    }
+
+    function saveAdminCommissions() {
+        const s = state.settings;
+        s.activationOn = document.getElementById("admActOn").checked;
+        s.activationFee = parseFloat(document.getElementById("admActFee").value) || 0;
+        s.selfActBonusOn = document.getElementById("admSelfBonusOn").checked;
+        s.selfActBonusAmt = parseFloat(document.getElementById("admSelfBonusAmt").value) || 0;
+        s.refJoinOn = document.getElementById("admRefJoinOn").checked;
+        s.refJoinAmt = parseFloat(document.getElementById("admRefJoinAmt").value) || 0;
+        s.actCommOn = document.getElementById("admActCommOn").checked;
+        s.actCommAmt = parseFloat(document.getElementById("admActCommAmt").value) || 0;
+        s.taskCommOn = document.getElementById("admTaskCommOn").checked;
+        s.taskCommPct = parseFloat(document.getElementById("admTaskCommPct").value) || 0;
+        saveState();
+        renderAll();
+        showToast("Reward settings saved!");
+    }
+
+    function saveAdminMethods() {
+        Object.keys(state.methods).forEach(k => {
+            const obj = {
+                enabled: document.getElementById("m_on_" + k).checked,
+                address: document.getElementById("m_addr_" + k).value.trim(),
+                minDep: parseFloat(document.getElementById("m_dep_" + k).value) || 0,
+                minWith: parseFloat(document.getElementById("m_with_" + k).value) || 0
+            };
+            if (isBdtMethod(k)) {
+                obj.depRate = parseFloat(document.getElementById("m_deprate_" + k).value) || 120;
+                obj.withRate = parseFloat(document.getElementById("m_withrate_" + k).value) || 120;
+            }
+            state.methods[k] = obj;
+        });
+        saveState();
+        renderAll();
+        showToast("Methods & Dollar Rates updated!");
+    }
+
+    function renderAdminRequests(type) {
+        const targetId = type === "withdraw" ? "adminWithdrawsList" : "adminDepositsList";
+        const c = document.getElementById(targetId);
+        const reqs = state.requests.filter(r => r.type === type).reverse();
+        c.innerHTML = reqs.map(r => {
+            const bdtBadge = r.bdtAmount ? ` • <span class="text-emerald-400">৳ ${Number(r.bdtAmount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BDT</span>` : "";
+            return `
+            <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold uppercase">${r.method} (${r.amount} USDT${bdtBadge})</span>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-500">${r.status}</span>
+                </div>
+                <div class="text-[10px] text-slate-400">User: ${r.userName} (${r.userId}) • ${r.account}</div>
+                ${r.status === "pending" ? `
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="handleRequest('${r.id}','approved')" class="moving-white py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
+                    <button onclick="handleRequest('${r.id}','rejected')" class="moving-white py-1.5 rounded-lg bg-red-600 text-white font-bold">Reject</button>
+                </div>` : ""}
+            </div>`;
+        }).join("") || `<div class="text-center text-xs text-slate-400 py-4">No ${type} requests yet</div>`;
+    }
+
+    function renderAdminRequests(type) {
+        const targetId = type === "withdraw" ? "adminWithdrawsList" : "adminDepositsList";
+        const searchId = type === "withdraw" ? "adminWithdrawSearch" : "adminDepositSearch";
+        const c = document.getElementById(targetId);
+        const query = (document.getElementById(searchId)?.value || "").trim().toLowerCase();
+        const reqs = state.requests.filter(r => {
+            if (r.type !== type) return false;
+            return !query || [r.id, r.userId, r.userName, r.method, r.account, r.status].some(value => String(value || "").toLowerCase().includes(query));
+        }).reverse();
+        c.innerHTML = reqs.map(r => {
+            const addressLabel = type === "withdraw" ? "Address / Number" : "Transaction ID / Sender";
+            const copyValue = encodeURIComponent(String(r.account || "")).replace(/'/g, "%27");
+            const bdtInfo = r.bdtAmount ? `<div class="text-[10px] font-semibold text-emerald-500">BDT equivalent: ৳${Number(r.bdtAmount).toFixed(2)} (rate ${Number(r.rate).toFixed(2)})</div>` : "";
+            return `
+            <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs shadow-sm">
+                <div class="flex justify-between items-start gap-2">
+                    <div><div class="font-extrabold uppercase">${type === "withdraw" ? "Withdrawal" : "Deposit"} • ${METHOD_META[r.method]?.name || r.method}</div><div class="text-[10px] text-slate-500 mt-0.5">Request ID: <span class="font-mono font-bold text-amber-500">${r.id}</span></div></div>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-lg bg-amber-500/20 text-amber-500">${r.status}</span>
+                </div>
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-2.5 space-y-1">
+                    <div><span class="text-slate-400">User:</span> ${r.userName} <span class="font-mono text-slate-400">(${r.userId})</span></div>
+                    <div class="flex items-center justify-between gap-2"><span class="min-w-0 break-all"><span class="text-slate-400">${addressLabel}:</span> ${r.account}</span><button onclick="copyTextValue(decodeURIComponent(this.dataset.copy))" data-copy="${copyValue}" title="Copy" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-500 font-bold"><i class="fa-regular fa-copy"></i> Copy</button></div>
+                    <div><span class="text-slate-400">Amount:</span> <b>${Number(r.amount).toFixed(2)} USDT</b>${bdtInfo}</div>
+                    <div><span class="text-slate-400">Date &amp; time:</span> ${formatRequestDate(r)}</div>
+                </div>
+                ${r.status === "pending" ? `
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="handleRequest('${r.id}','approved')" class="moving-white py-2 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
+                    <button onclick="handleRequest('${r.id}','rejected')" class="moving-white py-2 rounded-lg bg-red-600 text-white font-bold">Reject</button>
+                </div>` : ""}
+            </div>`;
+        }).join("") || `<div class="text-center text-xs text-slate-400 py-4">No matching ${type} requests.</div>`;
+    }
+
+    function handleRequest(rid, action) {
+        const r = state.requests.find(x => x.id === rid);
+        if (!r || r.status !== "pending") return;
+        const u = state.users[r.userId];
+        r.status = action;
+        if (u) {
+            if (r.type === "deposit" && action === "approved") u.balance += r.amount;
+            if (r.type === "withdraw" && action === "rejected") u.balance += r.amount;
+        }
+        saveState();
+        renderAdminRequests(r.type);
+        renderAll();
+        if (!document.getElementById("profileHistoryView").classList.contains("hidden")) switchHistoryTab(activeHistoryTab);
+        showToast(`Request ${action}!`);
+    }
+
+    function renderAdminUsers() {
+        const q = (document.getElementById("admUserSearch").value || "").toLowerCase();
+        const c = document.getElementById("adminUsersList");
+        const users = Object.values(state.users).filter(u => u.id.includes(q) || u.name.toLowerCase().includes(q));
+        c.innerHTML = users.map(u => `
+            <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+                <div class="flex justify-between items-center">
+                    <div><b>${u.name}</b> <span class="text-slate-400 font-mono">(${u.id})</span></div>
+                    <span class="font-bold text-amber-500">${u.balance.toFixed(2)} USDT</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="adjustUserBal('${u.id}', 5)" class="moving-white py-1.5 rounded-lg bg-emerald-600/20 text-emerald-500 font-bold">+5 USDT</button>
+                    <button onclick="adjustUserBal('${u.id}', -5)" class="moving-white py-1.5 rounded-lg bg-orange-600/20 text-orange-500 font-bold">-5 USDT</button>
+                    <button onclick="toggleBan('${u.id}')" class="moving-white py-1.5 rounded-lg bg-red-600/20 text-red-500 font-bold">${u.banned?'Unban':'Ban'}</button>
+                </div>
+            </div>`).join("");
+    }
+
+    function adjustUserBal(uid, delta) {
+        const u = state.users[uid];
+        if (!u) return;
+        u.balance = Math.max(0, u.balance + delta);
+        saveState();
+        renderAdminUsers();
+        renderAll();
+        showToast("Balance updated!");
+    }
+
+    function toggleBan(uid) {
+        if (String(uid) === String(OWNER_ID)) return showToast("Cannot ban Owner!");
+        state.users[uid].banned = !state.users[uid].banned;
+        saveState();
+        renderAdminUsers();
+        renderAll();
+        showToast("Ban status updated!");
+    }
+
+    async function syncCloudDB() {
+        const url = document.getElementById("admDbUrl").value.trim() || state.settings.dbUrl;
+        if (!url) return showToast("Saved locally (no DB URL set)");
+        try {
+            const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            showToast("Synced to Cloud DB!");
+        } catch (e) {
+            showToast("Sync error: " + e.message);
+        }
+    }
+
+    /* BOOTSTRAP WITH PREMIUM ANIMATED PROGRESS LOADER */
+    window.addEventListener("DOMContentLoaded", () => {
+        initUser();
+        loadAdsSDK();
+        renderAll();
+        const languageObserver = new MutationObserver(() => translateVisibleText());
+        languageObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+        const bar = document.getElementById("loadProgressBar");
+        const pct = document.getElementById("loadPercent");
+        const st = document.getElementById("loadStatus");
+        let p = 0;
+        const timer = setInterval(() => {
+            p += Math.floor(Math.random() * 14) + 10;
+            if (p >= 100) {
+                p = 100;
+                clearInterval(timer);
+                st.textContent = "Ready!";
+                setTimeout(() => {
+                    const ls = document.getElementById("loadingScreen");
+                    ls.classList.add("opacity-0", "pointer-events-none");
+                    setTimeout(() => ls.remove(), 500);
+                }, 250);
+            } else if (p > 55) {
+                st.textContent = "Loading Workspace...";
+            }
+            bar.style.width = p + "%";
+            pct.textContent = p + "%";
+        }, 120);
+    });
+</script>
+</body>
+</html>
